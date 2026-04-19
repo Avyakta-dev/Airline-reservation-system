@@ -1,0 +1,52 @@
+CREATE TABLE AIRPORT (
+    AirportCode CHAR(3) PRIMARY KEY, 
+    Name VARCHAR(100) NOT NULL,      
+    City VARCHAR(50) NOT NULL,
+    Country VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE AIRCRAFT (
+    AircraftID INT PRIMARY KEY,
+    Model VARCHAR(50) NOT NULL,
+    Capacity INT CHECK (Capacity > 0), 
+    Airline VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE PASSENGERS (
+    PassengerID INT PRIMARY KEY,
+    FName VARCHAR(50) NOT NULL,
+    LName VARCHAR(50) NOT NULL,
+    Email VARCHAR(100) UNIQUE,       
+    Phone VARCHAR(15)
+);
+
+CREATE TABLE FLIGHTS (
+    FlightNo VARCHAR(10) PRIMARY KEY,
+    Source CHAR(3),
+    Destination CHAR(3),
+    DepTime DATETIME NOT NULL,
+    ArrTime DATETIME NOT NULL,
+    Price DECIMAL(10, 2) CHECK (Price > 0),
+    AircraftID INT,
+    FOREIGN KEY (Source) REFERENCES AIRPORT(AirportCode),      
+    FOREIGN KEY (Destination) REFERENCES AIRPORT(AirportCode),
+    FOREIGN KEY (AircraftID) REFERENCES AIRCRAFT(AircraftID)
+);
+
+CREATE TABLE TICKETS (
+    TicketNo INT PRIMARY KEY,
+    SeatNo VARCHAR(5),
+    FlightNo VARCHAR(10),
+    PassengerID INT,
+    BookingDate DATE DEFAULT (CURRENT_DATE),
+    FOREIGN KEY (FlightNo) REFERENCES FLIGHTS(FlightNo),
+    FOREIGN KEY (PassengerID) REFERENCES PASSENGERS(PassengerID)
+);
+
+CREATE TABLE PAYMENT (
+    PaymentID INT PRIMARY KEY,
+    TicketNo INT,
+    Amount DECIMAL(10, 2) NOT NULL,
+    PaymentDate DATETIME DEFAULT CURRENT_TIMESTAMP, 
+    FOREIGN KEY (TicketNo) REFERENCES TICKETS(TicketNo)
+);
